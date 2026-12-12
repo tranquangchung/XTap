@@ -1,0 +1,15 @@
+# Gradle
+.gradle/
+build/
+local.properties
+
+# Keystore (never commit)
+keystore/
+
+# IDE
+.idea/
+*.iml
+.DS_Store
+/captures
+.externalNativeBuild
+.cxx
