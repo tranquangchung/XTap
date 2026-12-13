@@ -23,7 +23,9 @@ sealed class PipelineResult {
     data class Success(
         val blocks: List<TranslatedBlock>,
         val engine: String,
-        val realProvider: String
+        val realProvider: String,
+        /** Language found by Language ID when the source is "Auto" (BCP-47), else null. */
+        val detectedLanguage: String? = null
     ) : PipelineResult()
 
     data class Error(val message: String) : PipelineResult()
@@ -45,7 +47,8 @@ class TranslateOrchestrator(
     private val settingsRepository: SettingsRepository,
     private val captureManager: ScreenCaptureManager,
     private val ocrEngine: OcrEngine,
-    private val translateEngine: TranslateEngine
+    private val translateEngine: TranslateEngine,
+    private val languageDetector: LanguageDetector
 ) {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -84,7 +87,7 @@ class TranslateOrchestrator(
                 }
 
                 // 2. OCR (off main thread)
-                val sourceCode = if (settings.sourceLanguage == Languages.AUTO) {
+                var sourceCode = if (settings.sourceLanguage == Languages.AUTO) {
                     "auto"
                 } else {
                     Languages.toBcp47(settings.sourceLanguage)
@@ -114,6 +117,16 @@ class TranslateOrchestrator(
                 }
 
                 _result.value = PipelineResult.Loading(blocks.size)
+
+                // 2b. Auto source: identify the language on-device first, so
+                // the translator gets a real source code (better results and
+                // a more precise cache key) and the overlay can show it.
+                var detected: String? = null
+                if (sourceCode == "auto") {
+                    detected = languageDetector.detect(blocks.joinToString("\n") { it.text })
+                    sourceCode = LanguageDetector.toSourceCode(detected)
+                    DiagLog.log("langid: ${detected ?: "und"} -> source=$sourceCode")
+                }
 
                 // 3. Translate with cache + batching
                 val targetCode = Languages.toBcp47(settings.targetLanguage)
@@ -173,7 +186,8 @@ class TranslateOrchestrator(
                 _result.value = PipelineResult.Success(
                     blocks = translatedBlocks,
                     engine = engine,
-                    realProvider = ""
+                    realProvider = "",
+                    detectedLanguage = detected
                 )
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e

@@ -2,6 +2,7 @@ package com.xtap.app
 
 import android.app.Application
 import android.os.StrictMode
+import com.xtap.app.core.LanguageDetector
 import com.xtap.app.core.OcrEngine
 import com.xtap.app.core.ScreenCaptureManager
 import com.xtap.app.core.TranslateEngine
@@ -80,13 +81,16 @@ class AppContainer(private val app: Application) {
         TranslateEngine(app.packageName)
     }
 
+    val languageDetector: LanguageDetector by lazy { LanguageDetector() }
+
     val translateOrchestrator: TranslateOrchestrator by lazy {
         TranslateOrchestrator(
             context = app,
             settingsRepository = settingsRepository,
             captureManager = screenCaptureManager,
             ocrEngine = ocrEngine,
-            translateEngine = translateEngine
+            translateEngine = translateEngine,
+            languageDetector = languageDetector
         )
     }
 

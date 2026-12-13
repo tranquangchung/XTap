@@ -178,7 +178,7 @@ class TranslateService : LifecycleService() {
                                 )
                             }
                         )
-                        showLangBar()
+                        showLangBar(result.detectedLanguage)
                         // Save to history
                         val settings = settingsRepository.settingsFlow.first()
                         val sourceText = result.blocks.joinToString("\n") { it.original }
@@ -318,7 +318,8 @@ class TranslateService : LifecycleService() {
         "German" to "Deutsch", "Spanish" to "Español", "Thai" to "ไทย", "Russian" to "Русский"
     )
 
-    private fun showLangBar() {
+    /** [detected]: language found by Language ID when the source is "Auto". */
+    private fun showLangBar(detected: String? = null) {
         lifecycleScope.launch {
             val settings = settingsRepository.settingsFlow.first()
             langBar?.let { runCatching { windowManager?.removeViewImmediate(it) } }
@@ -340,7 +341,10 @@ class TranslateService : LifecycleService() {
                     layoutParams = lp
                     click?.let { c -> setOnClickListener { c() } }
                 }
-            row.addView(chip("${settings.sourceLanguage} →", on = false, enabled = false))
+            val sourceLabel = if (settings.sourceLanguage == com.xtap.app.data.Languages.AUTO && detected != null)
+                "🔍 ${com.xtap.app.core.LanguageDetector.displayName(detected)} →"
+            else "${settings.sourceLanguage} →"
+            row.addView(chip(sourceLabel, on = false, enabled = false))
             for ((lang, label) in quickTargets) {
                 row.addView(chip(label, on = settings.targetLanguage == lang) {
                     if (settings.targetLanguage == lang) return@chip

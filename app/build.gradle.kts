@@ -17,8 +17,8 @@ android {
         applicationId = "com.xtap.app"
         minSdk = 32
         targetSdk = 35
-        versionCode = 3
-        versionName = "1.0.2"
+        versionCode = 4
+        versionName = "1.1.0"
         vectorDrawables.useSupportLibrary = true
         // App UI is English-only (all user-visible strings live in values/strings.xml,
         // the rest of the UI is dynamic). Keep only English + RTL fallbacks.
@@ -166,6 +166,8 @@ dependencies {
     implementation("com.google.mlkit:text-recognition-devanagari:16.0.1")
     implementation("com.google.mlkit:text-recognition-japanese:16.0.1")
     implementation("com.google.mlkit:text-recognition-korean:16.0.1")
+    // On-device language identification for the "Auto" source language
+    implementation("com.google.mlkit:language-id:17.0.6")
 
     // NOTE: com.google.mlkit:translate (on-device translate) was REMOVED.
     // It bundled ~16 MB of libtranslate_jni.so per ABI and no language models
