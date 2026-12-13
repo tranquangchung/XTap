@@ -121,11 +121,18 @@ class TranslateOrchestrator(
                 // 2b. Auto source: identify the language on-device first, so
                 // the translator gets a real source code (better results and
                 // a more precise cache key) and the overlay can show it.
+                // "Smart language detect" also overrides a fixed source when
+                // the text is clearly in another language (e.g. source set to
+                // English but the screen is French).
                 var detected: String? = null
-                if (sourceCode == "auto") {
-                    detected = languageDetector.detect(blocks.joinToString("\n") { it.text })
-                    sourceCode = LanguageDetector.toSourceCode(detected)
-                    DiagLog.log("langid: ${detected ?: "und"} -> source=$sourceCode")
+                if (sourceCode == "auto" || settings.smartLanguage) {
+                    val found = languageDetector.detect(blocks.joinToString("\n") { it.text })
+                    val code = LanguageDetector.toSourceCode(found)
+                    if (code != "auto") {
+                        if (code != sourceCode) detected = found
+                        sourceCode = code
+                    } else if (sourceCode == "auto") detected = null
+                    DiagLog.log("langid: ${found ?: "und"} -> source=$sourceCode")
                 }
 
                 // 3. Translate with cache + batching

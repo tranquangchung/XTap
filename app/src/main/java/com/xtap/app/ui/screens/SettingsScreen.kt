@@ -104,7 +104,7 @@ fun SettingsScreen(
                 showTargetPicker = true
             }
             ToggleRow(
-                label = "Smart language detect",
+                label = "Smart language detect (follow the language on screen)",
                 checked = s.smartLanguage,
                 onChange = { v ->
                     scope.launch {

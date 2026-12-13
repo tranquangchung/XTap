@@ -1,0 +1,17 @@
+# Changelog
+
+## 1.2.0
+- App colors follow the new logo (blue / teal), light and dark themes.
+- *Smart language detect* now works: it follows the language actually on screen, even when a fixed source language is set.
+
+## 1.1.0
+- On-device language detection (ML Kit Language ID) for the *Auto* source language; the detected language is shown on the overlay.
+
+## 1.0.2
+- Floating bubble restyled to match the logo.
+
+## 1.0.1
+- New launcher icon.
+
+## 1.0.0
+- First release: screen translation split out of XLearning (floating bubble, OCR, translation overlay, Quick Settings tile).

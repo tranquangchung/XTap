@@ -335,13 +335,13 @@ class TranslateService : LifecycleService() {
                     setPadding((14 * d).toInt(), (8 * d).toInt(), (14 * d).toInt(), (8 * d).toInt())
                     background = android.graphics.drawable.GradientDrawable().apply {
                         cornerRadius = 18 * d
-                        setColor(if (on) 0xFF6750A4.toInt() else if (enabled) 0xFFF3EDF7.toInt() else 0xFFE0E0E0.toInt())
+                        setColor(if (on) 0xFF0A5FA8.toInt() else if (enabled) 0xFFF3EDF7.toInt() else 0xFFE0E0E0.toInt())
                     }
                     val lp = android.widget.LinearLayout.LayoutParams(-2, -2).apply { marginEnd = (6 * d).toInt() }
                     layoutParams = lp
                     click?.let { c -> setOnClickListener { c() } }
                 }
-            val sourceLabel = if (settings.sourceLanguage == com.xtap.app.data.Languages.AUTO && detected != null)
+            val sourceLabel = if (detected != null)
                 "🔍 ${com.xtap.app.core.LanguageDetector.displayName(detected)} →"
             else "${settings.sourceLanguage} →"
             row.addView(chip(sourceLabel, on = false, enabled = false))

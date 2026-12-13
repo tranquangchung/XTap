@@ -1,18 +1,37 @@
+<p align="center"><img src="docs/icon.png" width="120" alt="XTap icon"></p>
+
 # XTap
 
 Tap to translate anything on your Android screen. A floating bubble captures the screen, reads the text with OCR, translates it and draws the translation right over the original.
 
 - **Package:** `com.xtap.app`
 - **Android:** 12 or later (minSdk 32, targetSdk 35), built for arm64-v8a only
-- **Stack:** Kotlin, Jetpack Compose, ML Kit text recognition (Latin, Chinese, Japanese, Korean, Devanagari)
+- **Stack:** Kotlin, Jetpack Compose, ML Kit text recognition (Latin, Chinese, Japanese, Korean, Devanagari) and language identification
 
 The app UI is in Vietnamese. For learning English (dictionary, IELTS practice) see the sister app [XLearning](https://github.com/tranquangchung/XLearning).
+
+## Install
+
+1. Download the latest `XTap-x.y.z.apk` from [Releases](https://github.com/tranquangchung/XTap/releases).
+2. Open it on your phone and allow installing from this source when Android asks.
+3. Open XTap, tap **Start translate**, then allow *Display over other apps* and screen capture.
+4. A bubble appears: tap it on any screen to translate. Hold it for 1 second to turn it off.
+
+Requires Android 12 or later on a 64-bit (arm64) phone. Translation needs an internet connection; reading the text (OCR) and language detection run on the phone.
+
+<p>
+<img src="docs/screenshots/home.png" width="200" alt="Home">
+<img src="docs/screenshots/home-dark.png" width="200" alt="Home, dark theme">
+<img src="docs/screenshots/settings.png" width="200" alt="Settings">
+</p>
+<p><img src="docs/screenshots/overlay.png" width="420" alt="Translation drawn over the original text"></p>
 
 ## Features
 
 - A **floating bubble** works on top of any app. It can also be started from a Quick Settings tile.
 - Tapping the bubble runs: screen capture → OCR → translation → an overlay drawn over the original text.
 - Pick the source/target language and the translation engine; a language bar on the overlay switches quickly.
+- **Language detection on the phone** (ML Kit Language ID): with the source set to *Auto*, or with *Smart language detect* on, XTap finds out which language the text is in before translating, and shows it (e.g. "🔍 Tiếng Anh →").
 - Result styles: fonts, colors and transparency of the overlay.
 - Translations are cached and kept in a history.
 - Hold the bubble for 1 second to turn it off.
