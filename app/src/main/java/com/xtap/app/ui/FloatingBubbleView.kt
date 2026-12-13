@@ -2,7 +2,6 @@ package com.xtap.app.ui
 
 import android.content.Context
 import android.graphics.PixelFormat
-import android.graphics.drawable.GradientDrawable
 import android.os.Handler
 import android.os.Looper
 import android.view.Gravity
@@ -11,7 +10,6 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.ImageView
-import androidx.core.content.ContextCompat
 import com.xtap.app.R
 
 /**
@@ -65,29 +63,14 @@ class FloatingBubbleView(
         bubbleView?.alpha = DIM_ALPHA
     }
 
-    private val icons = intArrayOf(
-        R.drawable.ic_floating_1, R.drawable.ic_floating_2, R.drawable.ic_floating_9,
-        R.drawable.ic_floating_14, R.drawable.ic_floating_15, R.drawable.ic_floating_16,
-        R.drawable.ic_floating_18, R.drawable.ic_floating_19, R.drawable.ic_floating_20,
-        R.drawable.ic_floating_21, R.drawable.ic_floating_22, R.drawable.ic_floating_23,
-        R.drawable.ic_floating_24
-    )
-
     fun show() {
         if (bubbleView != null) return
         val sizePx = (iconSizeDp * context.resources.displayMetrics.density).toInt()
 
         val imageView = ImageView(context).apply {
-            setImageResource(icons[iconIndex.coerceIn(0, icons.size - 1)])
-            // The icons are white line art: draw them on a solid purple disc with
-            // a white ring so the bubble is clearly visible on any screen.
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                setColor(0xFF6750A4.toInt())
-                setStroke((2 * context.resources.displayMetrics.density).toInt(), 0xFFFFFFFF.toInt())
-            }
-            val pad = (sizePx * 0.18f).toInt()
-            setPadding(pad, pad, pad, pad)
+            // Same look as the launcher icon: teal disc, white rim, white bubble
+            // with the two-color X. Self-contained, so it shows on any screen.
+            setImageResource(R.drawable.ic_xt_bubble)
             scaleType = ImageView.ScaleType.FIT_CENTER
             elevation = 6 * context.resources.displayMetrics.density
             alpha = FULL_ALPHA
@@ -170,10 +153,6 @@ class FloatingBubbleView(
             handler.postDelayed(dimRunnable, DIM_DELAY_MS)
         }
     }
-
-    private fun backgroundRes(): Int =
-        ContextCompat.getDrawable(context, R.drawable.ic_floating_1)?.let { R.drawable.ic_floating_1 }
-            ?: 0
 
     /** Snaps the bubble to the nearest horizontal edge, hiding edgeHidePercent%. */
     private fun snapToEdge(view: View) {

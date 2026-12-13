@@ -31,4 +31,13 @@ class IconShotTest {
         val out = (System.getProperty("shots.dir") ?: "build/shots"); File(out).mkdirs()
         File("$out/icon.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
+
+    @Test fun bubble() {
+        val ctx = ApplicationProvider.getApplicationContext<android.app.Application>()
+        val n = 192
+        val bmp = Bitmap.createBitmap(n, n, Bitmap.Config.ARGB_8888)
+        ContextCompat.getDrawable(ctx, R.drawable.ic_xt_bubble)!!.apply { setBounds(0, 0, n, n); draw(Canvas(bmp)) }
+        val out = (System.getProperty("shots.dir") ?: "build/shots"); File(out).mkdirs()
+        File("$out/bubble.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
 }
