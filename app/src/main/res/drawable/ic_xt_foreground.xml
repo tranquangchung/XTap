@@ -1,0 +1,16 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- tap ripples -->
+    <path android:strokeColor="#59FFFFFF" android:strokeWidth="2.5"
+        android:pathData="M54,24a30,30 0,1 1,0 60a30,30 0,1 1,0 -60z"/>
+    <path android:strokeColor="#A6FFFFFF" android:strokeWidth="2.5"
+        android:pathData="M54,31a23,23 0,1 1,0 46a23,23 0,1 1,0 -46z"/>
+    <!-- the floating bubble -->
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M54,38a16,16 0,1 1,0 32a16,16 0,1 1,0 -32z"/>
+    <!-- X: one arm per language -->
+    <path android:strokeColor="#FF0A5FA8" android:strokeWidth="5" android:strokeLineCap="round"
+        android:pathData="M48,48L60,60"/>
+    <path android:strokeColor="#FFFFB020" android:strokeWidth="5" android:strokeLineCap="round"
+        android:pathData="M60,48L48,60"/>
+</vector>

@@ -25,7 +25,7 @@ class IconShotTest {
         // launcher mask: circle of the inner 72/108
         val r = n * 36f / 108f * 1.0f
         c.clipPath(Path().apply { addCircle(n / 2f, n / 2f, n * 0.5f * (72f / 108f) / (72f / 108f) * 0.5f * 1.48f, Path.Direction.CW) })
-        for (id in listOf(R.drawable.ic_xl_background, R.drawable.ic_xl_foreground)) {
+        for (id in listOf(R.drawable.ic_xt_background, R.drawable.ic_xt_foreground)) {
             ContextCompat.getDrawable(ctx, id)!!.apply { setBounds(0, 0, n, n); draw(c) }
         }
         val out = (System.getProperty("shots.dir") ?: "build/shots"); File(out).mkdirs()
