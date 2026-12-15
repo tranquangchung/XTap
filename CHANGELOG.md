@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.6.1
+- Turning XTap or Quick search off from the Home screen or the notification now plays the same burst as holding the bubble (the open Quick search panel puffs out).
+
 ## 1.6.0
 - The Quick search box now sits at the **bottom of the screen** and lifts above the keyboard instead of hiding under it.
 - English lookups show the **IPA** (offline dictionary built from CMUdict) and a **🔊** button pronounces the word with the system voice; Vietnamese → English lookups show the IPA of the English result.

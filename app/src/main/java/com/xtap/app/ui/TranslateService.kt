@@ -109,7 +109,15 @@ class TranslateService : LifecycleService() {
                     stopSelf()
                 }
             }
-            ACTION_STOP -> stopSelf()
+            ACTION_STOP -> {
+                // Same burst as hold-to-close, then stop (safety net if the
+                // animation never ends).
+                val b = bubble
+                if (b != null && b.isShowing) {
+                    android.os.Handler(mainLooper).postDelayed({ stopSelf() }, 1500)
+                    b.popAndHide { stopSelf() }
+                } else stopSelf()
+            }
             // null intent (system restart): stay in foreground without a
             // projection; the bubble is only shown after a real START.
         }

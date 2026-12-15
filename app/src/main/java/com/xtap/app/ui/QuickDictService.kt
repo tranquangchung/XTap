@@ -120,7 +120,11 @@ class QuickDictService : Service() {
             this, NOTIF_ID, buildNotification(),
             if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0
         )
-        if (intent?.action == ACTION_STOP || !android.provider.Settings.canDrawOverlays(this)) {
+        if (intent?.action == ACTION_STOP) {
+            closeWithPop()
+            return START_NOT_STICKY
+        }
+        if (!android.provider.Settings.canDrawOverlays(this)) {
             stopSelf()
             return START_NOT_STICKY
         }
@@ -131,6 +135,27 @@ class QuickDictService : Service() {
         }
         _running.value = true
         return START_NOT_STICKY
+    }
+
+    private var closing = false
+
+    /** Turned off from the Home button / notification: the bubble bursts like
+     *  hold-to-close, or the open panel puffs out, then the service stops. */
+    private fun closeWithPop() {
+        if (closing) return
+        closing = true
+        android.os.Handler(mainLooper).postDelayed({ stopSelf() }, 1500)
+        val b = bubble
+        val r = root
+        when {
+            b != null && b.isShowing -> b.popAndHide { stopSelf() }
+            r != null && !minimized && r.isAttachedToWindow -> {
+                dropFocus()
+                r.animate().scaleX(1.08f).scaleY(1.08f).alpha(0f).setDuration(260)
+                    .withEndAction { stopSelf() }.start()
+            }
+            else -> stopSelf()
+        }
     }
 
     override fun onDestroy() {

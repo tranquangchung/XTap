@@ -17,8 +17,8 @@ android {
         applicationId = "com.xtap.app"
         minSdk = 32
         targetSdk = 35
-        versionCode = 9
-        versionName = "1.6.0"
+        versionCode = 10
+        versionName = "1.6.1"
         vectorDrawables.useSupportLibrary = true
         // App UI is English-only (all user-visible strings live in values/strings.xml,
         // the rest of the UI is dynamic). Keep only English + RTL fallbacks.

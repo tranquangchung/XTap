@@ -265,7 +265,22 @@ class FloatingBubbleView(
         stage(false)
     }
 
-    private fun pop() {
+    /** Pops the bubble (same burst as hold-to-close), then runs [onDone].
+     *  Used when the app is turned off from elsewhere (Home button, notification). */
+    fun popAndHide(onDone: () -> Unit) {
+        if (icon == null) { onDone(); return }
+        if (popping) return
+        handler.removeCallbacks(holdRunnable)
+        swell?.cancel()
+        swell = null
+        icon?.animate()?.cancel()
+        icon?.rotation = 0f
+        icon?.alpha = FULL_ALPHA
+        stage(true)
+        pop(onDone)
+    }
+
+    private fun pop(onDone: () -> Unit = onLongPress) {
         val v = icon ?: return
         popping = true
         swell = null
@@ -275,7 +290,7 @@ class FloatingBubbleView(
             .setDuration(160).setInterpolator(DecelerateInterpolator()).start()
         burst?.play(sizePx, POP_MS) {
             hide()
-            onLongPress()
+            onDone()
         }
     }
 
