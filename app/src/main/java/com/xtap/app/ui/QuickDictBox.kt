@@ -36,7 +36,8 @@ class QuickDictBox(
     var onClose: (() -> Unit)? = null,
     var onLookup: (() -> Unit)? = null,
     var onPaste: (() -> Unit)? = null,
-    var onInputFocus: (() -> Unit)? = null
+    var onInputFocus: (() -> Unit)? = null,
+    var onSpeak: (() -> Unit)? = null
 ) {
 
     val brand = 0xFF0A5FA8.toInt()
@@ -52,6 +53,8 @@ class QuickDictBox(
     val input: EditText
 
     private val body: LinearLayout
+    private lateinit var resultRow: LinearLayout
+    private lateinit var wordView: TextView
     private lateinit var resultView: TextView
 
     /** The rounded box (header + body). Put this in your window. */
@@ -157,9 +160,27 @@ class QuickDictBox(
             setLineSpacing(0f, 1.15f)
             setTextColor(muted)
         }
+        // First result line: the word (bold) + grey /IPA/, then the 🔊 button.
+        wordView = TextView(ctx).apply {
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+            setLineSpacing(0f, 1.15f)
+            setOnClickListener { onSpeak?.invoke() }  // tapping the word also speaks
+        }
+        val speak = iconButton("🔊", "Đọc") { onSpeak?.invoke() }
+        resultRow = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            visibility = View.GONE
+            addView(wordView, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            addView(speak)
+        }
         val scroll = ScrollView(ctx).apply {
             setPadding(0, dp(8), 0, 0)
-            addView(resultView)
+            addView(LinearLayout(ctx).apply {
+                orientation = LinearLayout.VERTICAL
+                addView(resultRow)
+                addView(resultView)
+            })
         }
         return LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
@@ -172,12 +193,23 @@ class QuickDictBox(
 
     // -------------------------------------------------------------- results
 
-    /** Word (bold) / translation / small grey direction line. */
-    fun showResult(query: String, translation: String, meta: String) {
+    /**
+     * First line: word (bold) + grey /IPA/ + 🔊. Then the translation and the
+     * small grey direction line. [ipa] null -> the line shows just the word.
+     */
+    fun showResult(query: String, translation: String, meta: String, ipa: String? = null) {
+        resultRow.visibility = View.VISIBLE
+        wordView.setTextColor(onSurface)
+        wordView.text = SpannableStringBuilder().apply {
+            append(query, StyleSpan(Typeface.BOLD), 0)
+            if (ipa != null) {
+                append("  /")
+                append(ipa)
+                append("/  ", ForegroundColorSpan(muted), 0)
+            }
+        }
         resultView.setTextColor(onSurface)
         resultView.text = SpannableStringBuilder().apply {
-            append(query, StyleSpan(Typeface.BOLD), 0)
-            append("\n")
             append(translation.trim())
             append("\n")
             append(meta, ForegroundColorSpan(muted), 0)
@@ -186,6 +218,7 @@ class QuickDictBox(
     }
 
     fun showMessage(msg: String) {
+        resultRow.visibility = View.GONE
         resultView.setTextColor(muted)
         resultView.text = msg
     }

@@ -13,3 +13,4 @@ keystore/
 /captures
 .externalNativeBuild
 .cxx
+.kotlin/

@@ -49,9 +49,12 @@ class QuickDictShotTest {
             c.drawText(t, 60f, y.toFloat(), p)
         }
 
-        // The box, where the service puts it.
+        // The box, where the service puts it: bottom of the screen, 16dp up.
         val box = QuickDictBox(ctx, dark)
-        box.showResult("ubiquitous", "phổ biến khắp nơi, có mặt ở khắp mọi nơi", "English → Tiếng Việt")
+        box.showResult(
+            "ubiquitous", "phổ biến khắp nơi, có mặt ở khắp mọi nơi",
+            "English → Tiếng Việt", "juˈbɪkwɪtəs"
+        )
         val margin = box.dp(6)
         val boxW = w - 2 * margin
         box.view.measure(
@@ -59,12 +62,13 @@ class QuickDictShotTest {
             View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
         )
         val boxH = box.view.measuredHeight
-        box.view.layout(margin, box.dp(64), margin + boxW, box.dp(64) + boxH)
-        box.view.draw(c)
+        val top = h - box.dp(16) - boxH
+        box.view.layout(0, 0, boxW, boxH)
+        c.save(); c.translate(margin.toFloat(), top.toFloat()); box.view.draw(c); c.restore()
 
-        // Keep the shot around the box: full width, nothing clipped.
-        val cropH = minOf(h, box.dp(64) + boxH + box.dp(60))
-        val crop = Bitmap.createBitmap(bmp, 0, 0, w, cropH)
+        // Keep the shot around the box: full width, bottom of the screen.
+        val cropTop = maxOf(0, top - box.dp(120))
+        val crop = Bitmap.createBitmap(bmp, 0, cropTop, w, h - cropTop)
         val dir = System.getProperty("shots.dir") ?: "build/shots"
         File(dir).mkdirs()
         File("$dir/$outName").outputStream().use { crop.compress(Bitmap.CompressFormat.PNG, 100, it) }

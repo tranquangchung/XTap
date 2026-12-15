@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.0
+- The Quick search box now sits at the **bottom of the screen** and lifts above the keyboard instead of hiding under it.
+- English lookups show the **IPA** (offline dictionary built from CMUdict) and a **🔊** button pronounces the word with the system voice; Vietnamese → English lookups show the IPA of the English result.
+
 ## 1.5.0
 - Quick lookup is now **Quick search**, with a bubble: `✕` on the lookup box minimizes it to a floating bubble (typed text and the last result are kept); tap the bubble to bring the box back at the same spot; hold the bubble ~2 s to turn Quick search off. The home button still stops everything.
 

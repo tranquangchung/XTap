@@ -14,6 +14,7 @@ import android.graphics.PixelFormat
 import android.graphics.Typeface
 import android.os.Build
 import android.os.IBinder
+import android.speech.tts.TextToSpeech
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -23,6 +24,8 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.LinearLayout
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import com.xtap.app.R
 import com.xtap.app.XTapApp
 import com.xtap.app.core.LanguageDetector
@@ -37,6 +40,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import java.util.Locale
 
 /**
  * "Quick search": a small full-width lookup box that floats over every app.
@@ -60,6 +64,8 @@ class QuickDictService : Service() {
         private const val CHANNEL_ID = "xtap_quick_dict"
         private const val NOTIF_ID = 2002
         const val ACTION_STOP = "com.xtap.app.QUICK_DICT_STOP"
+        private const val NO_ENGLISH_VOICE =
+            "Máy chưa có giọng đọc tiếng Anh (Cài đặt › Chuyển văn bản thành giọng nói)"
 
         private val _running = MutableStateFlow(false)
         val running: StateFlow<Boolean> = _running
@@ -83,6 +89,16 @@ class QuickDictService : Service() {
     private var box: QuickDictBox? = null
     private var bubble: FloatingBubbleView? = null
     private var minimized = false
+
+    /** User-chosen window position (BOTTOM gravity: y counts up from the bottom). */
+    private var baseY = 0
+    /** Current IME height; the window sits at baseY + imeHeight. */
+    private var imeHeight = 0
+    /** English side of the last result, spoken by the 🔊 button. */
+    private var speakText: String? = null
+    private var tts: TextToSpeech? = null
+    /** 0 = not created, 1 = initializing, 2 = ready, 3 = no English voice. */
+    private var ttsState = 0
 
     private val dark: Boolean
         get() = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
@@ -119,6 +135,8 @@ class QuickDictService : Service() {
 
     override fun onDestroy() {
         scope.cancel()
+        tts?.shutdown()
+        tts = null
         bubble?.hide()
         bubble = null
         root?.let { runCatching { wm.removeViewImmediate(it) } }
@@ -136,7 +154,8 @@ class QuickDictService : Service() {
             onClose = { minimizePanel() },
             onLookup = { lookup() },
             onPaste = { pasteClipboard() },
-            onInputFocus = { takeFocus() }
+            onInputFocus = { takeFocus() },
+            onSpeak = { speak() }
         )
         box = b
         makeDraggable(b.header)
@@ -150,11 +169,14 @@ class QuickDictService : Service() {
                 WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH,
             PixelFormat.TRANSLUCENT
         ).apply {
-            gravity = Gravity.TOP or Gravity.START
+            // Bottom panel: y counts up from the bottom (above the nav bar).
+            gravity = Gravity.BOTTOM or Gravity.START
             x = 0
-            y = b.dp(64)
-            softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING
+            y = b.dp(16)
+            // System fallback; the insets listener below does the real lifting.
+            softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN
         }
+        baseY = params.y
         // Small side margin so the rounded corners show.
         val frame = LinearLayout(this).apply {
             setPadding(b.dp(6), 0, b.dp(6), 0)
@@ -168,7 +190,17 @@ class QuickDictService : Service() {
         }
         root = frame
         lp = params
+        // Keep the box above the keyboard: lift the window by the IME height.
+        ViewCompat.setOnApplyWindowInsetsListener(frame) { v, insets ->
+            imeHeight = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+            lp?.let { p ->
+                p.y = baseY + imeHeight
+                runCatching { wm.updateViewLayout(v, p) }
+            }
+            insets
+        }
         wm.addView(frame, params)
+        ViewCompat.requestApplyInsets(frame)
     }
 
     private fun makeDraggable(handle: View) {
@@ -177,11 +209,13 @@ class QuickDictService : Service() {
         handle.setOnTouchListener { _, e ->
             val params = lp ?: return@setOnTouchListener false
             when (e.actionMasked) {
-                MotionEvent.ACTION_DOWN -> { startY = params.y; touchY = e.rawY; true }
+                MotionEvent.ACTION_DOWN -> { startY = baseY; touchY = e.rawY; true }
                 MotionEvent.ACTION_MOVE -> {
                     val b = box ?: return@setOnTouchListener true
-                    val maxY = resources.displayMetrics.heightPixels - b.dp(80)
-                    params.y = (startY + (e.rawY - touchY).toInt()).coerceIn(0, maxY)
+                    // BOTTOM gravity: dragging up must increase y (invert delta).
+                    val maxY = resources.displayMetrics.heightPixels - b.dp(120)
+                    baseY = (startY - (e.rawY - touchY).toInt()).coerceIn(0, maxY)
+                    params.y = baseY + imeHeight
                     root?.let { runCatching { wm.updateViewLayout(it, params) } }
                     true
                 }
@@ -288,6 +322,41 @@ class QuickDictService : Service() {
         box?.showMessage(msg)
     }
 
+    // ---------------------------------------------------------- pronunciation
+
+    /** 🔊 (or tapping the bold word): speak the English side, offline. */
+    private fun speak() {
+        val text = speakText?.trim().orEmpty()
+        if (text.isEmpty()) return
+        when (ttsState) {
+            2 -> tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "xtap-quick")
+            3 -> showMessage(NO_ENGLISH_VOICE)
+            0 -> {
+                ttsState = 1
+                tts = TextToSpeech(this) { status ->
+                    val engine = tts ?: return@TextToSpeech
+                    if (status != TextToSpeech.SUCCESS) {
+                        ttsState = 3
+                        showMessage(NO_ENGLISH_VOICE)
+                        return@TextToSpeech
+                    }
+                    val lang = engine.setLanguage(Locale.US)
+                    if (lang == TextToSpeech.LANG_MISSING_DATA ||
+                        lang == TextToSpeech.LANG_NOT_SUPPORTED
+                    ) {
+                        ttsState = 3
+                        showMessage(NO_ENGLISH_VOICE)
+                    } else {
+                        engine.setSpeechRate(0.9f)
+                        ttsState = 2
+                        engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "xtap-quick")
+                    }
+                }
+            }
+            else -> {} // initializing: the first tap speaks once ready
+        }
+    }
+
     // ------------------------------------------------------------ lookup
 
     private fun lookup() {
@@ -309,7 +378,8 @@ class QuickDictService : Service() {
             if (code != "auto") from = code
             // Typed in the target language already (e.g. Vietnamese): look it up
             // the other way round, into the reading language (English by default).
-            if (code.substringBefore('-') == target.substringBefore('-')) {
+            val reverse = code.substringBefore('-') == target.substringBefore('-')
+            if (reverse) {
                 to = if (settings.sourceLanguage == Languages.AUTO) "en"
                     else Languages.toBcp47(settings.sourceLanguage)
                 if (to.substringBefore('-') == target.substringBefore('-')) to = "en"
@@ -320,7 +390,16 @@ class QuickDictService : Service() {
             when (res) {
                 is TranslateResult.Success -> {
                     val fromName = if (from == "auto") "" else LanguageDetector.displayName(from) + " → "
-                    b.showResult(query, res.translated, fromName + LanguageDetector.displayName(to))
+                    // IPA only for English queries; reverse lookups show the IPA
+                    // of the English result instead.
+                    val ipa = if (reverse) container.ipaDictionary.lookup(res.translated)
+                    else if (code == "en" || from == "en" || from == "auto") {
+                        container.ipaDictionary.lookup(query)
+                    } else null
+                    speakText = if (reverse) res.translated else query
+                    b.showResult(
+                        query, res.translated, fromName + LanguageDetector.displayName(to), ipa
+                    )
                 }
                 is TranslateResult.Failure -> showMessage("Không tra được: ${res.message}")
             }

@@ -2,6 +2,7 @@ package com.xtap.app
 
 import android.app.Application
 import android.os.StrictMode
+import com.xtap.app.core.IpaDictionary
 import com.xtap.app.core.LanguageDetector
 import com.xtap.app.core.OcrEngine
 import com.xtap.app.core.ScreenCaptureManager
@@ -82,6 +83,9 @@ class AppContainer(private val app: Application) {
     }
 
     val languageDetector: LanguageDetector by lazy { LanguageDetector() }
+
+    /** Offline English IPA dictionary (CMUdict), loaded lazily on first use. */
+    val ipaDictionary: IpaDictionary by lazy { IpaDictionary(app) }
 
     val translateOrchestrator: TranslateOrchestrator by lazy {
         TranslateOrchestrator(
