@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.3.0
+- Turning off: hold the bubble ~2 s. It swells and shakes, then pops and XTap closes. Let go early to cancel.
+
 ## 1.2.0
 - App colors follow the new logo (blue / teal), light and dark themes.
 - *Smart language detect* now works: it follows the language actually on screen, even when a fixed source language is set.

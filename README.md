@@ -15,7 +15,7 @@ The app UI is in Vietnamese. For learning English (dictionary, IELTS practice) s
 1. Download the latest `XTap-x.y.z.apk` from [Releases](https://github.com/tranquangchung/XTap/releases).
 2. Open it on your phone and allow installing from this source when Android asks.
 3. Open XTap, tap **Start translate**, then allow *Display over other apps* and screen capture.
-4. A bubble appears: tap it on any screen to translate. Hold it for 1 second to turn it off.
+4. A bubble appears: tap it on any screen to translate. Hold it for 2 seconds: it swells and pops, and XTap turns off.
 
 Requires Android 12 or later on a 64-bit (arm64) phone. Translation needs an internet connection; reading the text (OCR) and language detection run on the phone.
 
@@ -34,7 +34,7 @@ Requires Android 12 or later on a 64-bit (arm64) phone. Translation needs an int
 - **Language detection on the phone** (ML Kit Language ID): with the source set to *Auto*, or with *Smart language detect* on, XTap finds out which language the text is in before translating, and shows it (e.g. "🔍 Tiếng Anh →").
 - Result styles: fonts, colors and transparency of the overlay.
 - Translations are cached and kept in a history.
-- Hold the bubble for 1 second to turn it off.
+- Hold the bubble for 2 seconds to turn XTap off: it swells, shakes and pops. Let go early to cancel.
 
 ## Project layout
 

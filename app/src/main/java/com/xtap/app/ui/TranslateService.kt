@@ -248,7 +248,7 @@ class TranslateService : LifecycleService() {
             bubble = FloatingBubbleView(
                 context = this@TranslateService,
                 onLongPress = {
-                    showBanner("Đã tắt bong bóng dịch", 2000)
+                    showBanner("Đã tắt XTap", 2000)
                     stopSelf()
                 },
                 onTap = {

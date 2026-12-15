@@ -108,7 +108,7 @@ fun HomeScreen(
                     Text(if (running) "Tắt dịch màn hình" else "Start translate", style = MaterialTheme.typography.titleMedium)
                 }
                 if (running) Text(
-                    "Bong bóng đang bật. Bấm bong bóng để dịch, giữ 1 giây để tắt.",
+                    "Bong bóng đang bật. Bấm bong bóng để dịch, giữ 2 giây đến khi bong bóng nổ để tắt.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 6.dp)
