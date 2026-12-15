@@ -180,7 +180,9 @@ class MainActivity : ComponentActivity() {
                                 ,
                                 onQuickDict = {
                                     if (Settings.canDrawOverlays(activityContext)) {
-                                        com.xtap.app.ui.QuickDictService.start(activityContext)
+                                        // Same as Start translate: show the bubble, hide the app.
+                                        com.xtap.app.ui.QuickDictService.start(activityContext, asBubble = true)
+                                        finish()
                                     } else {
                                         android.widget.Toast.makeText(activityContext,
                                             "Hãy bật \"Hiển thị trên ứng dụng khác\" cho XTap rồi bấm lại",

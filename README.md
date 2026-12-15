@@ -28,7 +28,7 @@ Requires Android 12 or later on a 64-bit (arm64) phone. Translation needs an int
 
 ## Usage
 
-- **Quick search:** on the home screen, tap *Quick search* — a lookup box floats at the **bottom of the screen** over every app (it lifts above the keyboard, never hides under it). Type or paste a word, press **Tra**, and the meaning shows right there, no app switching. English words also show their **IPA** — an offline dictionary built from CMUdict — and **🔊** pronounces the word with the system voice.
+- **Quick search:** on the home screen, tap *Quick search*: XTap hides and a magnifier bubble appears (like Start translate). Tap the bubble and a lookup box floats at the **bottom of the screen** over every app (it lifts above the keyboard, never hides under it). Type or paste a word, press **Tra**, and the meaning shows right there, no app switching. English words also show their **IPA** — an offline dictionary built from CMUdict — and **🔊** pronounces the word with the system voice.
 - A word typed in your own language is looked up the other way round (e.g. Vietnamese → English). `✕` minimizes the box to a bubble: tap the bubble to bring the box back, hold it ~2 s to turn Quick search off; the home button stops everything.
 
 ## Features

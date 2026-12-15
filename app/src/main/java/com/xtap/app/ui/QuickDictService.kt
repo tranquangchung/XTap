@@ -70,8 +70,13 @@ class QuickDictService : Service() {
         private val _running = MutableStateFlow(false)
         val running: StateFlow<Boolean> = _running
 
-        fun start(context: Context) {
-            context.startForegroundService(Intent(context, QuickDictService::class.java))
+        private const val EXTRA_AS_BUBBLE = "as_bubble"
+
+        /** [asBubble]: start as the bubble (like Start translate); tap it for the panel. */
+        fun start(context: Context, asBubble: Boolean = false) {
+            context.startForegroundService(
+                Intent(context, QuickDictService::class.java).putExtra(EXTRA_AS_BUBBLE, asBubble)
+            )
         }
 
         fun stop(context: Context) {
@@ -129,8 +134,14 @@ class QuickDictService : Service() {
             return START_NOT_STICKY
         }
         // Notification tap: show the panel (bubble → panel when minimized).
+        val asBubble = intent?.getBooleanExtra(EXTRA_AS_BUBBLE, false) == true
         when {
-            minimized -> restorePanel()
+            root == null && asBubble -> {
+                showWindow(attach = false)
+                minimized = true
+                showBubble()
+            }
+            minimized && !asBubble -> restorePanel()
             root == null -> showWindow()
         }
         _running.value = true
@@ -173,7 +184,7 @@ class QuickDictService : Service() {
 
     // ---------------------------------------------------------------- window
 
-    private fun showWindow() {
+    private fun showWindow(attach: Boolean = true) {
         val b = QuickDictBox(
             this, dark,
             onClose = { minimizePanel() },
@@ -224,8 +235,10 @@ class QuickDictService : Service() {
             }
             insets
         }
-        wm.addView(frame, params)
-        ViewCompat.requestApplyInsets(frame)
+        if (attach) {
+            wm.addView(frame, params)
+            ViewCompat.requestApplyInsets(frame)
+        }
     }
 
     private fun makeDraggable(handle: View) {
@@ -297,6 +310,7 @@ class QuickDictService : Service() {
         val p = lp ?: return
         minimized = false
         runCatching { wm.addView(r, p) }
+        ViewCompat.requestApplyInsets(r)
     }
 
     private fun showBubble() {

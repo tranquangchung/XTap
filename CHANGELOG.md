@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.6.2
+- Quick search now starts like Start translate: the app hides and the magnifier bubble appears; tap it to open the panel.
+
 ## 1.6.1
 - Turning XTap or Quick search off from the Home screen or the notification now plays the same burst as holding the bubble (the open Quick search panel puffs out).
 
