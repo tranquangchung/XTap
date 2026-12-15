@@ -116,20 +116,30 @@ fun HomeScreen(
                 )
                 Spacer(Modifier.height(10.dp))
                 val dictOn by com.xtap.app.ui.QuickDictService.running.collectAsState()
-                OutlinedButton(
-                    onClick = {
-                        if (dictOn) com.xtap.app.ui.QuickDictService.stop(ctx) else onQuickDict()
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(56.dp)
-                ) {
-                    Icon(Icons.Filled.Search, contentDescription = null)
-                    Spacer(Modifier.size(8.dp))
-                    Text(if (dictOn) "Tắt Quick search" else "Quick search", style = MaterialTheme.typography.titleMedium)
+                val dictClick = {
+                    if (dictOn) com.xtap.app.ui.QuickDictService.stop(ctx) else onQuickDict()
+                }
+                val dictMod = Modifier.fillMaxWidth().height(56.dp)
+                if (dictOn) {
+                    // Same look as Start translate while running: red, ■.
+                    Button(
+                        onClick = dictClick,
+                        modifier = dictMod,
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                    ) {
+                        Text("■", style = MaterialTheme.typography.titleMedium)
+                        Spacer(Modifier.size(8.dp))
+                        Text("Tắt Quick search", style = MaterialTheme.typography.titleMedium)
+                    }
+                } else {
+                    OutlinedButton(onClick = dictClick, modifier = dictMod) {
+                        Icon(Icons.Filled.Search, contentDescription = null)
+                        Spacer(Modifier.size(8.dp))
+                        Text("Quick search", style = MaterialTheme.typography.titleMedium)
+                    }
                 }
                 Text(
-                    if (dictOn) "Quick search đang bật. Bấm ✕ để thu thành bong bóng; chạm bong bóng để mở lại, giữ 2 giây để tắt."
+                    if (dictOn) "Quick search đang bật. Chạm bong bóng kính lúp để mở ô tra; trên ô, bấm ✕ để thu lại thành bong bóng. Giữ bong bóng 2 giây để tắt."
                     else "Mở một ô Quick search nổi trên mọi ứng dụng: đang đọc báo, Facebook gặp từ khó thì gõ hoặc dán vào để tra ngay, không cần chuyển app.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

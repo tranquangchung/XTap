@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.6.3
+- The Quick search button turns red ("Tắt Quick search") while it is on, like Start translate.
+
 ## 1.6.2
 - Quick search now starts like Start translate: the app hides and the magnifier bubble appears; tap it to open the panel.
 
