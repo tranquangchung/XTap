@@ -26,6 +26,11 @@ Requires Android 12 or later on a 64-bit (arm64) phone. Translation needs an int
 </p>
 <p><img src="docs/screenshots/overlay.png" width="420" alt="Translation drawn over the original text"></p>
 
+## Usage
+
+- **Quick lookup (Tra từ nhanh):** on the home screen, tap *Tra từ nhanh* — a lookup box floats over every app. Type or paste a word, press **Tra**, and the meaning shows right there, no app switching.
+- A word typed in your own language is looked up the other way round (e.g. Vietnamese → English); the box collapses with `—` or closes with `✕`.
+
 ## Features
 
 - A **floating bubble** works on top of any app. It can also be started from a Quick Settings tile.

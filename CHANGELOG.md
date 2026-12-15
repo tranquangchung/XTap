@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.4.0
+- New **Quick lookup** (Tra từ nhanh): a full-width lookup box that floats over every app. Type or paste a word while reading in another app and see the meaning right away. Words typed in your own language are looked up the other way round.
+
 ## 1.3.0
 - Turning off: hold the bubble ~2 s. It swells and shakes, then pops and XTap closes. Let go early to cancel.
 

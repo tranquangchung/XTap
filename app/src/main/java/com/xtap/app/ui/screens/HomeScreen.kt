@@ -54,7 +54,8 @@ import kotlinx.coroutines.launch
 fun HomeScreen(
     container: AppContainer,
     onOpenSettings: () -> Unit,
-    onStartTranslate: () -> Unit
+    onStartTranslate: () -> Unit,
+    onQuickDict: () -> Unit = {}
 ) {
     val settings by container.settingsRepository.settingsFlow.collectAsState(initial = null)
     val history by container.historyRepository.entries.collectAsState(initial = emptyList())
@@ -109,6 +110,27 @@ fun HomeScreen(
                 }
                 if (running) Text(
                     "Bong bóng đang bật. Bấm bong bóng để dịch, giữ 2 giây đến khi bong bóng nổ để tắt.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 6.dp)
+                )
+                Spacer(Modifier.height(10.dp))
+                val dictOn by com.xtap.app.ui.QuickDictService.running.collectAsState()
+                OutlinedButton(
+                    onClick = {
+                        if (dictOn) com.xtap.app.ui.QuickDictService.stop(ctx) else onQuickDict()
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp)
+                ) {
+                    Icon(Icons.Filled.Search, contentDescription = null)
+                    Spacer(Modifier.size(8.dp))
+                    Text(if (dictOn) "Tắt tra từ nhanh" else "Tra từ nhanh", style = MaterialTheme.typography.titleMedium)
+                }
+                Text(
+                    if (dictOn) "Ô tra từ đang nổi trên mọi ứng dụng. Kéo thanh tiêu đề để di chuyển."
+                    else "Mở một ô tra từ nổi trên mọi ứng dụng: đang đọc báo, Facebook gặp từ khó thì gõ hoặc dán vào để tra ngay, không cần chuyển app.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 6.dp)

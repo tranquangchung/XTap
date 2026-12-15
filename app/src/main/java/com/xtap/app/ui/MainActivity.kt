@@ -177,6 +177,19 @@ class MainActivity : ComponentActivity() {
                                         (!isXiaomi || prefs.getBoolean("miui_bg_popup_ok", false))
                                     if (ready) requestMediaProjection() else showMiuiGuide = true
                                 }
+                                ,
+                                onQuickDict = {
+                                    if (Settings.canDrawOverlays(activityContext)) {
+                                        com.xtap.app.ui.QuickDictService.start(activityContext)
+                                    } else {
+                                        android.widget.Toast.makeText(activityContext,
+                                            "Hãy bật \"Hiển thị trên ứng dụng khác\" cho XTap rồi bấm lại",
+                                            android.widget.Toast.LENGTH_LONG).show()
+                                        activityContext.startActivity(android.content.Intent(
+                                            Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                            android.net.Uri.parse("package:" + activityContext.packageName)))
+                                    }
+                                }
                             )
                         }
                         composable("settings") {
