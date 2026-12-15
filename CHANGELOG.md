@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.5.0
+- Quick lookup is now **Quick search**, with a bubble: `✕` on the lookup box minimizes it to a floating bubble (typed text and the last result are kept); tap the bubble to bring the box back at the same spot; hold the bubble ~2 s to turn Quick search off. The home button still stops everything.
+
 ## 1.4.0
 - New **Quick lookup** (Tra từ nhanh): a full-width lookup box that floats over every app. Type or paste a word while reading in another app and see the meaning right away. Words typed in your own language are looked up the other way round.
 

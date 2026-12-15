@@ -126,11 +126,11 @@ fun HomeScreen(
                 ) {
                     Icon(Icons.Filled.Search, contentDescription = null)
                     Spacer(Modifier.size(8.dp))
-                    Text(if (dictOn) "Tắt tra từ nhanh" else "Tra từ nhanh", style = MaterialTheme.typography.titleMedium)
+                    Text(if (dictOn) "Tắt Quick search" else "Quick search", style = MaterialTheme.typography.titleMedium)
                 }
                 Text(
-                    if (dictOn) "Ô tra từ đang nổi trên mọi ứng dụng. Kéo thanh tiêu đề để di chuyển."
-                    else "Mở một ô tra từ nổi trên mọi ứng dụng: đang đọc báo, Facebook gặp từ khó thì gõ hoặc dán vào để tra ngay, không cần chuyển app.",
+                    if (dictOn) "Quick search đang bật. Bấm ✕ để thu thành bong bóng; chạm bong bóng để mở lại, giữ 2 giây để tắt."
+                    else "Mở một ô Quick search nổi trên mọi ứng dụng: đang đọc báo, Facebook gặp từ khó thì gõ hoặc dán vào để tra ngay, không cần chuyển app.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 6.dp)

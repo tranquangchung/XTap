@@ -28,8 +28,8 @@ Requires Android 12 or later on a 64-bit (arm64) phone. Translation needs an int
 
 ## Usage
 
-- **Quick lookup (Tra từ nhanh):** on the home screen, tap *Tra từ nhanh* — a lookup box floats over every app. Type or paste a word, press **Tra**, and the meaning shows right there, no app switching.
-- A word typed in your own language is looked up the other way round (e.g. Vietnamese → English); the box collapses with `—` or closes with `✕`.
+- **Quick search:** on the home screen, tap *Quick search* — a lookup box floats over every app. Type or paste a word, press **Tra**, and the meaning shows right there, no app switching.
+- A word typed in your own language is looked up the other way round (e.g. Vietnamese → English). `✕` minimizes the box to a bubble: tap the bubble to bring the box back, hold it ~2 s to turn Quick search off; the home button stops everything.
 
 ## Features
 

@@ -39,7 +39,9 @@ class FloatingBubbleView(
     private val iconIndex: Int = 0,
     private val iconSizeDp: Int = 45,
     private val autoMoveDim: Boolean = true,
-    private val edgeHidePercent: Int = 60
+    private val edgeHidePercent: Int = 60,
+    private val iconRes: Int = R.drawable.ic_xt_bubble,
+    private val startYFraction: Float = 1f / 3
 ) {
 
     companion object {
@@ -100,9 +102,9 @@ class FloatingBubbleView(
         sizePx = (iconSizeDp * context.resources.displayMetrics.density).toInt()
 
         val imageView = ImageView(context).apply {
-            // Same look as the launcher icon: teal disc, white rim, white bubble
-            // with the two-color X. Self-contained, so it shows on any screen.
-            setImageResource(R.drawable.ic_xt_bubble)
+            // Logo family: teal disc, white rim, white glyph. Self-contained,
+            // so it shows on any screen.
+            setImageResource(iconRes)
             scaleType = ImageView.ScaleType.FIT_CENTER
             elevation = 6 * context.resources.displayMetrics.density
             alpha = FULL_ALPHA
@@ -124,7 +126,7 @@ class FloatingBubbleView(
         ).apply {
             gravity = Gravity.TOP or Gravity.START
             x = context.resources.displayMetrics.widthPixels - sizePx * 2
-            y = context.resources.displayMetrics.heightPixels / 3
+            y = (context.resources.displayMetrics.heightPixels * startYFraction).toInt()
         }
 
         var initialX = 0

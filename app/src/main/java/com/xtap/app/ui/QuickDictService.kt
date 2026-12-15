@@ -39,7 +39,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /**
- * "Tra từ nhanh": a small full-width lookup box that floats over every app.
+ * "Quick search": a small full-width lookup box that floats over every app.
  * Type (or paste) a word while reading in another app and get the meaning
  * without switching apps. Works without screen capture.
  *
@@ -48,6 +48,11 @@ import kotlinx.coroutines.launch
  *
  * Focus: the box only takes keyboard focus while you are typing in it.
  * Touching anywhere outside gives focus back to the app underneath.
+ *
+ * Panel ⇄ bubble: ✕ on the panel minimizes it to a [FloatingBubbleView]
+ * (the service keeps running, the box instance - and its text and last
+ * result - is reused). Tapping the bubble brings the panel back at the same
+ * position; holding it ~2 s (swell/shake/pop) stops Quick search.
  */
 class QuickDictService : Service() {
 
@@ -76,7 +81,8 @@ class QuickDictService : Service() {
     private var root: LinearLayout? = null
     private var lp: WindowManager.LayoutParams? = null
     private var box: QuickDictBox? = null
-    private var collapsed = false
+    private var bubble: FloatingBubbleView? = null
+    private var minimized = false
 
     private val dark: Boolean
         get() = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
@@ -88,7 +94,7 @@ class QuickDictService : Service() {
         super.onCreate()
         wm = getSystemService(WINDOW_SERVICE) as WindowManager
         getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, "XTap · tra từ nhanh", NotificationManager.IMPORTANCE_MIN)
+            NotificationChannel(CHANNEL_ID, "XTap · Quick search", NotificationManager.IMPORTANCE_MIN)
         )
     }
 
@@ -102,13 +108,19 @@ class QuickDictService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
-        if (root == null) showWindow() else expand()
+        // Notification tap: show the panel (bubble → panel when minimized).
+        when {
+            minimized -> restorePanel()
+            root == null -> showWindow()
+        }
         _running.value = true
         return START_NOT_STICKY
     }
 
     override fun onDestroy() {
         scope.cancel()
+        bubble?.hide()
+        bubble = null
         root?.let { runCatching { wm.removeViewImmediate(it) } }
         root = null
         box = null
@@ -121,8 +133,7 @@ class QuickDictService : Service() {
     private fun showWindow() {
         val b = QuickDictBox(
             this, dark,
-            onToggleCollapse = { toggleCollapse() },
-            onClose = { stopSelf() },
+            onClose = { minimizePanel() },
             onLookup = { lookup() },
             onPaste = { pasteClipboard() },
             onInputFocus = { takeFocus() }
@@ -208,14 +219,49 @@ class QuickDictService : Service() {
         setFocusable(false)
     }
 
-    private fun toggleCollapse() {
-        collapsed = !collapsed
-        box?.setBodyVisible(!collapsed)
-        if (collapsed) dropFocus()
+    // ------------------------------------------------------------ panel ⇄ bubble
+
+    /** ✕ on the panel: hide it, show the bubble. Service and box stay alive,
+     *  so the typed text and the last result are kept. */
+    private fun minimizePanel() {
+        dropFocus()
+        root?.let { runCatching { wm.removeViewImmediate(it) } }
+        minimized = true
+        showBubble()
     }
 
-    private fun expand() {
-        if (collapsed) toggleCollapse()
+    /** Bubble tap: hide the bubble, bring the panel back at the same spot. */
+    private fun restorePanel() {
+        bubble?.hide()
+        bubble = null
+        val r = root ?: return
+        val p = lp ?: return
+        minimized = false
+        runCatching { wm.addView(r, p) }
+    }
+
+    private fun showBubble() {
+        if (bubble != null) return
+        scope.launch {
+            val settings = (application as XTapApp).container
+                .settingsRepository.settingsFlow.first()
+            bubble = FloatingBubbleView(
+                context = this@QuickDictService,
+                onTap = { restorePanel() },
+                onLongPress = {
+                    android.widget.Toast.makeText(
+                        this@QuickDictService, "Đã tắt Quick search",
+                        android.widget.Toast.LENGTH_SHORT
+                    ).show()
+                    stopSelf()
+                },
+                iconSizeDp = settings.iconSize,
+                autoMoveDim = settings.autoMoveDim,
+                edgeHidePercent = settings.iconEdgeHide,
+                iconRes = R.drawable.ic_qs_bubble,
+                startYFraction = 0.55f
+            ).also { runCatching { it.show() } }
+        }
     }
 
     private fun pasteClipboard() {
@@ -291,7 +337,7 @@ class QuickDictService : Service() {
         )
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_quick_start)
-            .setContentTitle("Tra từ nhanh đang bật")
+            .setContentTitle("Quick search đang bật")
             .setContentText("Ô tra từ nổi trên mọi ứng dụng")
             .setContentIntent(open)
             .addAction(0, "Tắt", stop)

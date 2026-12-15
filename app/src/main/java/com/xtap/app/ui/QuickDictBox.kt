@@ -23,7 +23,7 @@ import android.widget.TextView
 import com.xtap.app.R
 
 /**
- * The "Tra từ nhanh" box UI, built with plain Views. Needs no WindowManager:
+ * The "Quick search" box UI, built with plain Views. Needs no WindowManager:
  * anything with a Context (the overlay service, a Robolectric screenshot test)
  * can build it. Everything window-related (focus, clipboard, dragging) stays
  * outside and comes in as callbacks.
@@ -33,7 +33,6 @@ import com.xtap.app.R
 class QuickDictBox(
     private val ctx: Context,
     val dark: Boolean,
-    var onToggleCollapse: (() -> Unit)? = null,
     var onClose: (() -> Unit)? = null,
     var onLookup: (() -> Unit)? = null,
     var onPaste: (() -> Unit)? = null,
@@ -47,7 +46,7 @@ class QuickDictBox(
     private val muted = if (dark) 0xFF9AA8B8.toInt() else 0xFF5B6B7C.toInt()
     private val field = if (dark) 0xFF26313F.toInt() else 0xFFEFF4F9.toInt()
 
-    /** Header bar: logo, title, collapse and close buttons. Drag target. */
+    /** Header bar: logo, title and close (minimize) button. Drag target. */
     val header: LinearLayout
     /** The word entry field. */
     val input: EditText
@@ -97,17 +96,16 @@ class QuickDictBox(
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
         setPadding(dp(12), dp(2), dp(4), dp(2))
-        addView(ImageView(ctx).apply { setImageResource(R.drawable.ic_xt_bubble) },
+        addView(ImageView(ctx).apply { setImageResource(R.drawable.ic_qs_bubble) },
             LinearLayout.LayoutParams(dp(22), dp(22)))
         addView(TextView(ctx).apply {
-            text = "Tra từ nhanh"
+            text = "Quick search"
             setTextColor(onSurface)
             setTypeface(typeface, Typeface.BOLD)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
             setPadding(dp(8), 0, 0, 0)
         }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        addView(iconButton("—", "Thu nhỏ") { onToggleCollapse?.invoke() })
-        addView(iconButton("✕", "Đóng") { onClose?.invoke() })
+        addView(iconButton("✕", "Thu nhỏ") { onClose?.invoke() })
     }
 
     private fun buildInput() = EditText(ctx).apply {
@@ -157,7 +155,6 @@ class QuickDictBox(
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
             setTextIsSelectable(true)
             setLineSpacing(0f, 1.15f)
-            text = "Đang đọc ở app khác mà gặp từ khó? Gõ hoặc dán vào ô trên rồi bấm Tra."
             setTextColor(muted)
         }
         val scroll = ScrollView(ctx).apply {
@@ -191,9 +188,5 @@ class QuickDictBox(
     fun showMessage(msg: String) {
         resultView.setTextColor(muted)
         resultView.text = msg
-    }
-
-    fun setBodyVisible(visible: Boolean) {
-        body.visibility = if (visible) View.VISIBLE else View.GONE
     }
 }

@@ -40,4 +40,14 @@ class IconShotTest {
         val out = (System.getProperty("shots.dir") ?: "build/shots"); File(out).mkdirs()
         File("$out/bubble.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
+
+    /** Quick search bubble icon: same family as [bubble], magnifying glass. */
+    @Test fun qsBubble() {
+        val ctx = ApplicationProvider.getApplicationContext<android.app.Application>()
+        val n = 192
+        val bmp = Bitmap.createBitmap(n, n, Bitmap.Config.ARGB_8888)
+        ContextCompat.getDrawable(ctx, R.drawable.ic_qs_bubble)!!.apply { setBounds(0, 0, n, n); draw(Canvas(bmp)) }
+        val out = (System.getProperty("shots.dir") ?: "build/shots"); File(out).mkdirs()
+        File("$out/qs-bubble.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
 }
